@@ -8,13 +8,22 @@ import Foundation
 enum ModelRegistry {
     static let shared: [TranscriptionModel] = [
         TranscriptionModel(
+            id: "parakeet-v3",
+            displayName: "Parakeet TDT v3 (English)",
+            engine: .parakeet,
+            whisperKitID: nil,
+            sizeMB: 600,
+            languages: ["en"],
+            recommended: true
+        ),
+        TranscriptionModel(
             id: "whisper-base.en",
             displayName: "Whisper Base (English)",
             engine: .whisperKit,
             whisperKitID: "openai_whisper-base.en",
             sizeMB: 145,
             languages: ["en"],
-            recommended: true
+            recommended: false
         ),
         TranscriptionModel(
             id: "whisper-large-v3-turbo",

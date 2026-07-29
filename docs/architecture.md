@@ -3,7 +3,7 @@
 ## Goals
 
 1. **CLI executable.** Single binary, launched from the terminal. No menubar, no dock icon, no settings window.
-2. **Push-to-talk.** Hold Fn, speak, release — transcript appears at the cursor.
+2. **Push-to-talk.** Hold the hotkey (default: right Option), speak, release — transcript appears at the cursor.
 3. **Minimal recording feedback.** A small floating pill at the bottom of the screen while recording, so the user knows the mic is hot. Click-through, borderless, hidden when idle.
 4. **On-device.** No network calls for transcription. Audio never leaves the machine.
 5. **Pluggable models.** Whisper out of the box; Parakeet (or future engines) via a JSON-driven registry.
@@ -75,9 +75,9 @@ Subcommands:
 
 ### `HotkeyMonitor`
 
-Global hotkey via `CGEventTap` (requires Accessibility permission). Default: **hold Fn**. Detected via `flagsChanged` events with `NSEvent.ModifierFlags.function` / `kCGEventFlagMaskSecondaryFn`. Emits `.pressed` / `.released`. Configurable via `--hotkey` flag or config file.
+Global hotkey via `CGEventTap` (requires Accessibility permission). Default: **hold right Option**. Detected via `flagsChanged` events; Fn is unambiguous via `kCGEventFlagMaskSecondaryFn`, but left/right Option share `kCGEventFlagMaskAlternate` so the keycode (58 vs 61) disambiguates which side was pressed. Emits `.pressed` / `.released`. Configurable via `--hotkey fn|left-option|right-option` flag or config file.
 
-**Fn key caveat:** macOS by default maps the Fn (🌐) key to "Show Emoji & Symbols" or "Start Dictation" depending on the user's setting in System Settings → Keyboard → Press 🌐 key to. The CGEventTap sees the keypress regardless, but the system action also fires. `parrot doctor` will detect this setting and instruct the user to change it to "Do Nothing" so Fn becomes a clean modifier.
+**Fn key caveat (only relevant if `--hotkey fn`):** macOS by default maps the Fn (🌐) key to "Show Emoji & Symbols" or "Start Dictation" depending on the user's setting in System Settings → Keyboard → Press 🌐 key to. The CGEventTap sees the keypress regardless, but the system action also fires. `parrot doctor --hotkey fn` will detect this setting and instruct the user to change it to "Do Nothing" so Fn becomes a clean modifier. Option keys aren't remapped by macOS, so this doesn't apply to the default.
 
 ### `AudioCapture`
 
@@ -155,8 +155,8 @@ On first selection (or via `parrot models download <id>`), downloads to `~/Libra
 Plain `Codable` struct. Loaded from (in order): CLI flags > `~/.config/parrot/config.toml` > defaults.
 
 ```toml
-model = "whisper-large-v3-turbo"
-hotkey = "fn"
+model = "parakeet-v3"
+hotkey = "right-option"
 inject_mode = "paste"   # or "type-unicode"
 overlay = true          # show recording pill at bottom of screen
 ```
@@ -197,10 +197,10 @@ Models live in `~/Library/Application Support/parrot/models/`. Not bundled — f
 1. User runs `parrot` in a terminal.
 2. `ParrotCLI` validates permissions (`parrot doctor` logic), loads config, instantiates modules.
 3. Sets `.accessory` activation policy and enters `NSApp.run()`. Status: `listening`. Overlay hidden.
-4. User holds Fn.
+4. User holds the hotkey (default: right Option).
 5. `HotkeyMonitor` fires `.pressed`. `RecordingOverlay` shows. Status: `recording`.
 6. `AudioCapture` starts the AVAudioEngine tap. Buffers fill. Overlay animates mic level.
-7. User releases Fn.
+7. User releases the hotkey.
 8. `HotkeyMonitor` fires `.released`. Overlay switches to spinner. Status: `transcribing`.
 9. `AudioCapture` stops, hands buffer to active `Transcriber`.
 10. `Transcriber` runs CoreML inference. Returns string.

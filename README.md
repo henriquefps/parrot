@@ -18,12 +18,12 @@ The installer drops the binary in `/usr/local/bin/parrot`. Builds are unsigned f
 
 1. **Run it.** Either `parrot install --launch-at-login` (daemonized, runs forever, lives in the menu bar), or `parrot` in any terminal tab.
 2. **Click into the text field you want to dictate into** — Messages, the address bar, a Slack thread, anywhere a cursor blinks.
-3. **Hold the `fn` key, speak, release.** A small pill appears at the bottom of the screen while the mic is hot.
-4. **The transcript types itself in at the cursor** when you release. Usually within 200-300ms.
+3. **Hold the right `⌥ Option` key, speak, release.** A small pill appears at the bottom of the screen while the mic is hot.
+4. **The transcript types itself in at the cursor** when you release. Usually within 200-300ms. Default model is Parakeet TDT v3 (English); pass `--model whisper-large-v3-turbo` for a bigger, multilingual, slower-first-run option.
 
-That's it. There is no record button, no stop button, no "send" — `fn` is the whole interface.
+That's it. There is no record button, no stop button, no "send" — the hotkey is the whole interface.
 
-> **Note:** on most modern Macs the `fn` key is the bottom-left key. If yours is set to "Change input source" or "Show emoji & symbols," `parrot setup` will tell you how to flip it back to plain `fn`.
+> **Note:** `fn` is also available as a hotkey (`--hotkey fn`), but on most modern Macs it's remapped by default to "Change input source" or "Show emoji & symbols." `parrot doctor --hotkey fn` will tell you how to flip it back to plain `fn` if you want to use it instead of Option.
 
 ## CLI
 
@@ -32,18 +32,19 @@ parrot                                 # run in the foreground (^C to quit)
 parrot setup                           # one-time setup: permissions + model download
 parrot install --launch-at-login       # register a LaunchAgent (background daemon)
 parrot install --uninstall             # remove the LaunchAgent
-parrot doctor                          # check permissions + fn key setting
+parrot doctor                          # check permissions + hotkey setting
 parrot models list                     # list available models
 parrot models download <id>            # pre-download a model
 parrot --model whisper-large-v3-turbo  # bigger, multilingual, slower first-run
-parrot --hotkey right-option           # change the push-to-talk key
+parrot --hotkey fn                     # use fn instead of the right Option default
 parrot --no-overlay                    # disable the bottom-of-screen pill
 ```
 
 ## Stack
 
 - **Swift** — single SPM executable target
-- **WhisperKit** — Whisper inference via CoreML, ANE-accelerated
+- **FluidAudio / Parakeet** — on-device Core ML transcription (default engine)
+- **WhisperKit** — Whisper inference via CoreML, ANE-accelerated (alternate/multilingual engine)
 - **AVAudioEngine** — mic capture
 - **CGEventTap** — global hotkey
 - **CGEvent** — text injection at cursor

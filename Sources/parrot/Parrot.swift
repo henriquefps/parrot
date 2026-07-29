@@ -34,9 +34,20 @@ struct Run: ParsableCommand {
     @Option(name: .long, help: "Model id to use. Defaults to the recommended model.")
     var model: String?
 
+    @Option(name: .long, help: "Push-to-talk key: fn, left-option, right-option.")
+    var hotkey: String = HotkeyTrigger.rightOption.rawValue
+
     func run() throws {
+        guard let trigger = HotkeyTrigger(rawValue: hotkey) else {
+            FileHandle.standardError.write(Data("unknown hotkey: \(hotkey)\n".utf8))
+            FileHandle.standardError.write(Data(
+                "valid options: \(HotkeyTrigger.allCases.map(\.rawValue).joined(separator: ", "))\n".utf8
+            ))
+            throw ExitCode(1)
+        }
+
         if !skipDoctor {
-            let checks = DoctorReport.run()
+            let checks = DoctorReport.run(trigger: trigger)
             if !DoctorReport.allOK(checks) {
                 FileHandle.standardError.write(Data("startup checks failed:\n".utf8))
                 DoctorReport.print(checks)
@@ -61,7 +72,13 @@ struct Run: ParsableCommand {
             chosenModel = m
         }
 
-        let transcriber = WhisperKitTranscriber(model: chosenModel)
+        let transcriber: any Transcriber
+        switch chosenModel.engine {
+        case .whisperKit:
+            transcriber = WhisperKitTranscriber(model: chosenModel)
+        case .parakeet:
+            transcriber = ParakeetTranscriber(model: chosenModel)
+        }
         let warmupSemaphore = DispatchSemaphore(value: 0)
         var warmupError: Error?
         Task.detached {
@@ -81,7 +98,7 @@ struct Run: ParsableCommand {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
 
-        let monitor = HotkeyMonitor(debug: debugHotkey)
+        let monitor = HotkeyMonitor(trigger: trigger, debug: debugHotkey)
         let capture = AudioCapture()
         let dumpWav = self.dumpWav
         let overlay: RecordingOverlay? = noOverlay ? nil : MainActor.assumeIsolated { RecordingOverlay() }
@@ -169,18 +186,27 @@ struct Run: ParsableCommand {
         sigint.resume()
         signal(SIGINT, SIG_IGN)
 
-        FileHandle.standardError.write(Data("listening on fn hold · model: \(chosenModel.id) · ^C to quit\n".utf8))
+        FileHandle.standardError.write(Data(
+            "listening on \(trigger.rawValue) hold · model: \(chosenModel.id) · ^C to quit\n".utf8
+        ))
         app.run()
     }
 }
 
 struct Doctor: ParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Check microphone, accessibility, and Fn key configuration."
+        abstract: "Check microphone, accessibility, and hotkey configuration."
     )
 
+    @Option(name: .long, help: "Push-to-talk key to check: fn, left-option, right-option.")
+    var hotkey: String = HotkeyTrigger.rightOption.rawValue
+
     func run() throws {
-        let checks = DoctorReport.run()
+        guard let trigger = HotkeyTrigger(rawValue: hotkey) else {
+            FileHandle.standardError.write(Data("unknown hotkey: \(hotkey)\n".utf8))
+            throw ExitCode(1)
+        }
+        let checks = DoctorReport.run(trigger: trigger)
         DoctorReport.print(checks)
         if !DoctorReport.allOK(checks) {
             throw ExitCode(1)
@@ -215,7 +241,13 @@ struct Models: ParsableCommand {
                 print("unknown model: \(id)")
                 throw ExitCode(1)
             }
-            let t = WhisperKitTranscriber(model: m)
+            let t: any Transcriber
+            switch m.engine {
+            case .whisperKit:
+                t = WhisperKitTranscriber(model: m)
+            case .parakeet:
+                t = ParakeetTranscriber(model: m)
+            }
 
             let sem = DispatchSemaphore(value: 0)
             var capturedError: Error?

@@ -3,23 +3,48 @@ import ApplicationServices
 import CoreGraphics
 import Foundation
 
-/// Watches a single modifier key (default: Fn) and emits press/release edges.
-/// Requires Accessibility permission. If the tap fails to register, callers
-/// will see an error from `start()`.
+/// Which physical key triggers push-to-talk.
+enum HotkeyTrigger: String, CaseIterable {
+    case fn
+    case leftOption = "left-option"
+    case rightOption = "right-option"
+
+    /// Modifier flag that's set while the key is held. Fn is unambiguous;
+    /// left/right Option share the same flag, so they also need `keyCode`.
+    var flagMask: CGEventFlags {
+        switch self {
+        case .fn: return .maskSecondaryFn
+        case .leftOption, .rightOption: return .maskAlternate
+        }
+    }
+
+    /// Virtual keycode to disambiguate left/right variants of the same
+    /// flag. `nil` skips the check (fn has no left/right pair).
+    var keyCode: Int64? {
+        switch self {
+        case .fn: return nil
+        case .leftOption: return 58  // kVK_Option
+        case .rightOption: return 61  // kVK_RightOption
+        }
+    }
+}
+
+/// Watches a single modifier key (default: right Option) and emits
+/// press/release edges. Requires Accessibility permission. If the tap fails
+/// to register, callers will see an error from `start()`.
 final class HotkeyMonitor {
     enum Event { case pressed, released }
     enum HotkeyError: Error { case tapCreateFailed }
 
-    /// Mask of the modifier we treat as the hotkey. Fn = `.maskSecondaryFn`.
-    private let mask: CGEventFlags
+    private let trigger: HotkeyTrigger
     private let debug: Bool
     private var onEvent: ((Event) -> Void)?
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var isPressed = false
 
-    init(mask: CGEventFlags = .maskSecondaryFn, debug: Bool = false) {
-        self.mask = mask
+    init(trigger: HotkeyTrigger = .rightOption, debug: Bool = false) {
+        self.trigger = trigger
         self.debug = debug
     }
 
@@ -87,7 +112,10 @@ final class HotkeyMonitor {
                 ))
         }
         guard type == .flagsChanged else { return }
-        let pressed = event.flags.contains(mask)
+        if let keyCode = trigger.keyCode {
+            guard event.getIntegerValueField(.keyboardEventKeycode) == keyCode else { return }
+        }
+        let pressed = event.flags.contains(trigger.flagMask)
         guard pressed != isPressed else { return }
         isPressed = pressed
         onEvent?(pressed ? .pressed : .released)

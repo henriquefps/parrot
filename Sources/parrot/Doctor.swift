@@ -16,12 +16,14 @@ struct Check {
 }
 
 enum DoctorReport {
-    static func run() -> [Check] {
-        [
-            checkMicrophone(),
-            checkAccessibility(),
-            checkFnKeyMapping(),
-        ]
+    /// The Fn-key system mapping only matters when Fn is the configured
+    /// hotkey — Option keys aren't intercepted by macOS the way Fn is.
+    static func run(trigger: HotkeyTrigger = .rightOption) -> [Check] {
+        var checks = [checkMicrophone(), checkAccessibility()]
+        if trigger == .fn {
+            checks.append(checkFnKeyMapping())
+        }
+        return checks
     }
 
     static func checkMicrophone() -> Check {
