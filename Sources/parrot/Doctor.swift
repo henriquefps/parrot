@@ -16,12 +16,12 @@ struct Check {
 }
 
 enum DoctorReport {
-    /// The Fn-key system mapping only matters when Fn is the configured
-    /// hotkey — Option keys aren't intercepted by macOS the way Fn is.
+    /// The right opt-key system mapping only matters when right opt is the configured
+    /// hotkey — Option keys aren't intercepted by macOS the way right opt is.
     static func run(trigger: HotkeyTrigger = .rightOption) -> [Check] {
         var checks = [checkMicrophone(), checkAccessibility()]
-        if trigger == .fn {
-            checks.append(checkFnKeyMapping())
+        if trigger == .right opt {
+            checks.append(checkright optKeyMapping())
         }
         return checks
     }
@@ -35,7 +35,7 @@ enum DoctorReport {
             return Check(
                 name: "microphone",
                 status: .warn("not yet requested — will prompt on first recording"),
-                remediation: "run parrot and hold Fn once; macOS will prompt"
+                remediation: "run parrot and hold right opt once; macOS will prompt"
             )
         case .denied, .restricted:
             return Check(
@@ -60,41 +60,41 @@ enum DoctorReport {
         )
     }
 
-    /// macOS routes Fn (🌐) to one of: Do Nothing / Change Input Source / Show Emoji / Start Dictation.
-    /// We need "Do Nothing" so Fn is a clean modifier.
-    static func checkFnKeyMapping() -> Check {
-        let raw = readDefault(domain: "com.apple.HIToolbox", key: "AppleFnUsageType")
+    /// macOS routes right opt (🌐) to one of: Do Nothing / Change Input Source / Show Emoji / Start Dictation.
+    /// We need "Do Nothing" so right opt is a clean modifier.
+    static func checkright optKeyMapping() -> Check {
+        let raw = readDefault(domain: "com.apple.HIToolbox", key: "Appleright optUsageType")
         guard let raw, let value = Int(raw) else {
             return Check(
-                name: "fn key mapping",
-                status: .warn("unset — system default may intercept Fn"),
+                name: "right opt key mapping",
+                status: .warn("unset — system default may intercept right opt"),
                 remediation: "System Settings → Keyboard → Press 🌐 key to → Do Nothing"
             )
         }
         switch value {
         case 0:
-            return Check(name: "fn key mapping", status: .ok, remediation: nil)
+            return Check(name: "right opt key mapping", status: .ok, remediation: nil)
         case 1:
             return Check(
-                name: "fn key mapping",
+                name: "right opt key mapping",
                 status: .fail("set to Change Input Source"),
                 remediation: "System Settings → Keyboard → Press 🌐 key to → Do Nothing"
             )
         case 2:
             return Check(
-                name: "fn key mapping",
+                name: "right opt key mapping",
                 status: .fail("set to Show Emoji & Symbols"),
                 remediation: "System Settings → Keyboard → Press 🌐 key to → Do Nothing"
             )
         case 3:
             return Check(
-                name: "fn key mapping",
+                name: "right opt key mapping",
                 status: .fail("set to Start Dictation"),
                 remediation: "System Settings → Keyboard → Press 🌐 key to → Do Nothing"
             )
         default:
             return Check(
-                name: "fn key mapping",
+                name: "right opt key mapping",
                 status: .warn("unknown value \(value)"),
                 remediation: "System Settings → Keyboard → Press 🌐 key to → Do Nothing"
             )

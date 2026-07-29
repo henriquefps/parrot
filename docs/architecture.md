@@ -68,6 +68,7 @@ $ parrot
 Argument parsing (via `swift-argument-parser`), config loading, module wiring. Calls `NSApplication.shared.setActivationPolicy(.accessory)` so the process has no dock icon and no menu bar entry, then runs `NSApp.run()` to keep the process alive and drive the AppKit run loop (needed for `NSWindow`, `CGEventTap`, and AVFoundation). Exits cleanly on SIGINT. Logs status to stderr so a user running it in a terminal can see what's happening.
 
 Subcommands:
+
 - `parrot` (default) — run the daemon
 - `parrot models list` — show registered models, mark which are downloaded
 - `parrot models download <id>` — pre-fetch a model
@@ -75,9 +76,9 @@ Subcommands:
 
 ### `HotkeyMonitor`
 
-Global hotkey via `CGEventTap` (requires Accessibility permission). Default: **hold right Option**. Detected via `flagsChanged` events; Fn is unambiguous via `kCGEventFlagMaskSecondaryFn`, but left/right Option share `kCGEventFlagMaskAlternate` so the keycode (58 vs 61) disambiguates which side was pressed. Emits `.pressed` / `.released`. Configurable via `--hotkey fn|left-option|right-option` flag or config file.
+Global hotkey via `CGEventTap` (requires Accessibility permission). Default: **hold right Option**. Detected via `flagsChanged` events; right opt is unambiguous via `kCGEventFlagMaskSecondaryright opt`, but left/right Option share `kCGEventFlagMaskAlternate` so the keycode (58 vs 61) disambiguates which side was pressed. Emits `.pressed` / `.released`. Configurable via `--hotkey right opt|left-option|right-option` flag or config file.
 
-**Fn key caveat (only relevant if `--hotkey fn`):** macOS by default maps the Fn (🌐) key to "Show Emoji & Symbols" or "Start Dictation" depending on the user's setting in System Settings → Keyboard → Press 🌐 key to. The CGEventTap sees the keypress regardless, but the system action also fires. `parrot doctor --hotkey fn` will detect this setting and instruct the user to change it to "Do Nothing" so Fn becomes a clean modifier. Option keys aren't remapped by macOS, so this doesn't apply to the default.
+**right opt key caveat (only relevant if `--hotkey right opt`):** macOS by default maps the right opt (🌐) key to "Show Emoji & Symbols" or "Start Dictation" depending on the user's setting in System Settings → Keyboard → Press 🌐 key to. The CGEventTap sees the keypress regardless, but the system action also fires. `parrot doctor --hotkey right opt` will detect this setting and instruct the user to change it to "Do Nothing" so right opt becomes a clean modifier. Option keys aren't remapped by macOS, so this doesn't apply to the default.
 
 ### `AudioCapture`
 
@@ -108,6 +109,7 @@ Adding an engine = one new file conforming to `Transcriber`.
 A single borderless `NSWindow` displayed at the bottom-center of the active screen while recording. Provides visual feedback that the mic is hot — the only piece of UI in the app.
 
 Window configuration:
+
 - `styleMask: .borderless`
 - `backgroundColor: .clear`, `isOpaque: false`, `hasShadow: true`
 - `level: .statusBar` (or `.floating`) — sits above all other windows
@@ -117,6 +119,7 @@ Window configuration:
 Content: a small SwiftUI view hosted via `NSHostingView`, showing a pulsing dot + "listening" text, optionally a live mic level meter fed from `AudioCapture`. Total footprint: ~120pt wide, ~40pt tall, positioned 60pt above the bottom of the screen.
 
 States:
+
 - **Hidden** — idle. No window on screen.
 - **Recording** — shown on `.pressed`, mic level animated.
 - **Transcribing** — brief spinner state between hotkey release and text injection (usually <500 ms).
@@ -175,6 +178,7 @@ Two prompts on first run, both surfaced via `parrot doctor`:
 ### TCC quirk worth knowing
 
 When you launch `parrot` from `Terminal.app`, accessibility permission is granted to *Terminal*, not parrot itself. This means:
+
 - Switching terminals (Terminal → iTerm → Ghostty) requires re-granting permission.
 - Running under `launchd` requires granting permission to whatever spawns it.
 
@@ -185,7 +189,7 @@ This is a macOS platform behavior, not a parrot bug. `parrot doctor` will identi
 Initial registry:
 
 | Engine | Model | Size | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | WhisperKit | `whisper-base.en` | ~80 MB | Fast, English only, low resource |
 | WhisperKit | `whisper-large-v3-turbo` | ~800 MB | Recommended for daily use |
 | Parakeet | `parakeet-tdt-0.6b-v3` | ~600 MB | English, fastest on ANE |

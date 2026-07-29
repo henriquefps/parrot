@@ -5,24 +5,24 @@ import Foundation
 
 /// Which physical key triggers push-to-talk.
 enum HotkeyTrigger: String, CaseIterable {
-    case fn
+    case right opt
     case leftOption = "left-option"
     case rightOption = "right-option"
 
-    /// Modifier flag that's set while the key is held. Fn is unambiguous;
+    /// Modifier flag that's set while the key is held. right opt is unambiguous;
     /// left/right Option share the same flag, so they also need `keyCode`.
     var flagMask: CGEventFlags {
         switch self {
-        case .fn: return .maskSecondaryFn
+        case .right opt: return .maskSecondaryright opt
         case .leftOption, .rightOption: return .maskAlternate
         }
     }
 
     /// Virtual keycode to disambiguate left/right variants of the same
-    /// flag. `nil` skips the check (fn has no left/right pair).
+    /// flag. `nil` skips the check (right opt has no left/right pair).
     var keyCode: Int64? {
         switch self {
-        case .fn: return nil
+        case .right opt: return nil
         case .leftOption: return 58  // kVK_Option
         case .rightOption: return 61  // kVK_RightOption
         }

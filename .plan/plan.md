@@ -1,6 +1,6 @@
 # Parrot — Implementation Plan
 
-A minimal macOS dictation daemon. CLI-launched, push-to-talk on Fn hold, on-device transcription via WhisperKit/Parakeet, text injected at cursor.
+A minimal macOS dictation daemon. CLI-launched, push-to-talk on right opt hold, on-device transcription via WhisperKit/Parakeet, text injected at cursor.
 
 See [../docs/architecture.md](../docs/architecture.md) for the full design.
 
@@ -24,19 +24,19 @@ Goal: builds, runs, exits cleanly. No behavior.
 
 Goal: actionable feedback on permission state before anything tries to use the perms.
 
-- `Doctor.swift` — checks: microphone (`AVCaptureDevice.authorizationStatus`), accessibility (`AXIsProcessTrusted`), Fn-key system mapping
+- `Doctor.swift` — checks: microphone (`AVCaptureDevice.authorizationStatus`), accessibility (`AXIsProcessTrusted`), right opt-key system mapping
 - `parrot doctor` subcommand prints status + remediation steps
 
 **Test:** Run before granting perms — see red Xs and instructions. Grant perms, re-run — see green checks.
 
-### M2 — Hotkey monitor (Fn hold)
+### M2 — Hotkey monitor (right opt hold)
 
-Goal: clean `.pressed` / `.released` events for Fn.
+Goal: clean `.pressed` / `.released` events for right opt.
 
-- `HotkeyMonitor.swift` — `CGEventTap` on `flagsChanged`, detect `kCGEventFlagMaskSecondaryFn` edges
-- Wire into `main.swift` — log "fn down" / "fn up" to stderr
+- `HotkeyMonitor.swift` — `CGEventTap` on `flagsChanged`, detect `kCGEventFlagMaskSecondaryright opt` edges
+- Wire into `main.swift` — log "right opt down" / "right opt up" to stderr
 
-**Test:** Hold Fn, see "fn down". Release, see "fn up". No double-fires; no missed releases when switching apps mid-hold.
+**Test:** Hold right opt, see "right opt down". Release, see "right opt up". No double-fires; no missed releases when switching apps mid-hold.
 
 ### M3 — Audio capture
 
@@ -46,7 +46,7 @@ Goal: clean PCM buffer for the duration of the hold.
 - Start on `.pressed`, stop on `.released`, log buffer length + RMS to stderr
 - (Optional) write captured PCM to `/tmp/parrot-last.wav` for QuickTime inspection
 
-**Test:** Hold Fn, talk, release. stderr shows `captured 3.2s, RMS 0.08`. WAV plays back as clean speech.
+**Test:** Hold right opt, talk, release. stderr shows `captured 3.2s, RMS 0.08`. WAV plays back as clean speech.
 
 ### M4 — WhisperKit transcription (de-risk milestone)
 
@@ -59,7 +59,7 @@ Goal: end-to-end audio → text in the terminal. Validates that ANE latency hits
 - `parrot models list` and `parrot models download <id>`
 - Wire end-to-end: `.released` → transcribe → log to stderr
 
-**Test:** `parrot models download whisper-base.en`. Hold Fn, say "hello world", release — transcript on stderr. Measure latency for 5s and 10s utterances. Target: <500ms post-release for <10s clips.
+**Test:** `parrot models download whisper-base.en`. Hold right opt, say "hello world", release — transcript on stderr. Measure latency for 5s and 10s utterances. Target: <500ms post-release for <10s clips.
 
 ### M5 — Text injection
 
@@ -78,7 +78,7 @@ Goal: visual feedback that mic is hot.
 - States: hidden → recording → transcribing → hidden, driven by hotkey + transcription lifecycle
 - (Optional) mic-level animation from `AudioCapture`
 
-**Test:** Pill appears bottom-center on Fn down, animates, switches to spinner on release, disappears after injection. Clicks pass through to the app underneath.
+**Test:** Pill appears bottom-center on right opt down, animates, switches to spinner on release, disappears after injection. Clicks pass through to the app underneath.
 
 ### M7 — Parakeet engine + Config TOML
 

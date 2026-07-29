@@ -7,7 +7,7 @@ import WhisperKit
 struct Parrot: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "parrot",
-        abstract: "Minimal macOS dictation daemon. Hold Fn, speak, release.",
+        abstract: "Minimal macOS dictation daemon. Hold right opt, speak, release.",
         subcommands: [Run.self, Setup.self, Doctor.self, Models.self, Install.self],
         defaultSubcommand: Run.self
     )
@@ -34,7 +34,7 @@ struct Run: ParsableCommand {
     @Option(name: .long, help: "Model id to use. Defaults to the recommended model.")
     var model: String?
 
-    @Option(name: .long, help: "Push-to-talk key: fn, left-option, right-option.")
+    @Option(name: .long, help: "Push-to-talk key: right opt, left-option, right-option.")
     var hotkey: String = HotkeyTrigger.rightOption.rawValue
 
     func run() throws {
@@ -198,7 +198,7 @@ struct Doctor: ParsableCommand {
         abstract: "Check microphone, accessibility, and hotkey configuration."
     )
 
-    @Option(name: .long, help: "Push-to-talk key to check: fn, left-option, right-option.")
+    @Option(name: .long, help: "Push-to-talk key to check: right opt, left-option, right-option.")
     var hotkey: String = HotkeyTrigger.rightOption.rawValue
 
     func run() throws {

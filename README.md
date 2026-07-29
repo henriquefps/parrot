@@ -23,7 +23,7 @@ The installer drops the binary in `/usr/local/bin/parrot`. Builds are unsigned f
 
 That's it. There is no record button, no stop button, no "send" — the hotkey is the whole interface.
 
-> **Note:** `fn` is also available as a hotkey (`--hotkey fn`), but on most modern Macs it's remapped by default to "Change input source" or "Show emoji & symbols." `parrot doctor --hotkey fn` will tell you how to flip it back to plain `fn` if you want to use it instead of Option.
+> **Note:** `right opt` is also available as a hotkey (`--hotkey right opt`), but on most modern Macs it's remapped by default to "Change input source" or "Show emoji & symbols." `parrot doctor --hotkey right opt` will tell you how to flip it back to plain `right opt` if you want to use it instead of Option.
 
 ## CLI
 
@@ -36,7 +36,7 @@ parrot doctor                          # check permissions + hotkey setting
 parrot models list                     # list available models
 parrot models download <id>            # pre-download a model
 parrot --model whisper-large-v3-turbo  # bigger, multilingual, slower first-run
-parrot --hotkey fn                     # use fn instead of the right Option default
+parrot --hotkey right opt                     # use right opt instead of the right Option default
 parrot --no-overlay                    # disable the bottom-of-screen pill
 ```
 
